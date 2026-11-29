@@ -10,7 +10,6 @@ const mocks = vi.hoisted(() => ({ execute: vi.fn() }))
 vi.mock('../lib/filecoin-pin/storage-chain.ts', () => ({ assertCurrentStorageChain: vi.fn() }))
 
 vi.mock('filecoin-pin/core/payments', () => ({
-  checkFILBalance: vi.fn().mockResolvedValue({ balance: 10n ** 18n, isCalibnet: false }),
   validateGasRequirement: vi.fn().mockReturnValue({ isValid: true }),
 }))
 
@@ -64,7 +63,11 @@ import { useUploadOrchestration } from './use-upload-orchestration.ts'
 
 const scope = '314:0x1111111111111111111111111111111111111111'
 const context = {
-  synapse: { storage: { prepare: vi.fn().mockResolvedValue({ costs: { ready: true } }) } },
+  synapse: {
+    chain: { id: 314 },
+    payments: { walletBalance: vi.fn().mockResolvedValue(10n ** 18n) },
+    storage: { prepare: vi.fn().mockResolvedValue({ costs: { ready: true } }) },
+  },
   storageScope: scope,
   dataSet: { status: 'ready', dataSetIds: [] },
   wallet: {

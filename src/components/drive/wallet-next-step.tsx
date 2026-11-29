@@ -113,7 +113,11 @@ export function WalletNextStep({
       key: 'gas',
       label: 'Gas',
       complete: storageSetup?.gasReady,
-      status: storageSetup?.gasReady ? 'Gas balance sufficient' : 'Gas balance insufficient',
+      status: storageSetup?.gasError
+        ? 'Unable to verify gas balance'
+        : storageSetup?.gasReady
+          ? 'Gas balance sufficient'
+          : 'Gas balance insufficient',
     },
     {
       key: 'session',

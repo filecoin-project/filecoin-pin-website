@@ -1,11 +1,10 @@
 import type { Synapse } from '@filoz/synapse-sdk'
-import { checkFILBalance, validateGasRequirement } from 'filecoin-pin/core/payments'
-import { UploadSetupError } from '../../utils/upload/upload-readiness.ts'
 import { getOrCreateClientId } from '../local-storage/client-id.ts'
 import { getStoredDataSetIds } from '../local-storage/data-set.ts'
 import { DEFAULT_STORAGE_COPIES } from './config.ts'
 import { createFreshUploadContexts } from './fresh-contexts.ts'
 import { prepareUploadContexts } from './upload-funding.ts'
+import { requireUploadGas } from './wallet.ts'
 
 /** Check current chain state before persisting tasks or reading source bytes. */
 export async function preflightUpload(
@@ -19,10 +18,7 @@ export async function preflightUpload(
   }
 ) {
   await options.ensurePermissions()
-  const gas = await checkFILBalance(synapse)
-  const gasCheck = validateGasRequirement(gas.balance, gas.isCalibnet)
-  if (!gasCheck.isValid)
-    throw new UploadSetupError('gas', gasCheck.errorMessage ?? 'Insufficient FIL for transaction fees.')
+  await requireUploadGas(synapse)
 
   const metadata = { clientId: getOrCreateClientId(), ...options.metadata }
   // Source sizes are a lower bound: packing and encryption add bytes. A fresh
