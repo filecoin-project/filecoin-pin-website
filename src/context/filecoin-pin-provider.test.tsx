@@ -137,7 +137,7 @@ it('does not render the previous wallet balance or readiness while another walle
   }
 })
 
-it('keeps the current balance visible during a refresh and reports a failed refresh', async () => {
+it('keeps balances visible during a refresh and handles an isolated gas read failure', async () => {
   const snapshot = {
     address: mocks.connection.address,
     network: 'mainnet',
@@ -179,6 +179,12 @@ it('keeps the current balance visible during a refresh and reports a failed refr
   await waitFor(() => expect(result.current?.wallet.status).toBe('error'))
   expect(result.current?.wallet.data).toEqual(snapshot)
   expect(result.current?.storageSetup?.status).toBe('error')
+
+  const filError = 'Unable to check available FIL. Please try again.'
+  mocks.snapshot.mockResolvedValueOnce({ ...snapshot, filBalance: undefined, filError })
+  await act(async () => result.current?.refreshWallet())
+  await waitFor(() => expect(result.current?.wallet.status).toBe('ready'))
+  expect(result.current?.storageSetup).toMatchObject({ status: 'error', gasError: filError, gasIssue: undefined })
 })
 
 it('marks fully reserved deposits as needing funds before an upload is selected', async () => {

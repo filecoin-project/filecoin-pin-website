@@ -1,5 +1,4 @@
 import { CommitError, type PDPProvider, StoreError } from '@filoz/synapse-sdk'
-import { checkFILBalance, validateGasRequirement } from 'filecoin-pin/core/payments'
 import { createCarFromFile } from 'filecoin-pin/core/unixfs'
 import { executeUpload, type UploadExecutionOptions, type UploadExecutionResult } from 'filecoin-pin/core/upload'
 import pino from 'pino'
@@ -17,6 +16,7 @@ import type { UploadProviderCheckpoint } from '../lib/filecoin-pin/upload-checkp
 import { prepareUploadContexts, UploadFundingRequired } from '../lib/filecoin-pin/upload-funding.ts'
 import { prepareUploadInput } from '../lib/filecoin-pin/upload-input.ts'
 import { isDirectoryUpload, type UploadSource } from '../lib/filecoin-pin/upload-source.ts'
+import { requireUploadGas } from '../lib/filecoin-pin/wallet.ts'
 import { getOrCreateClientId } from '../lib/local-storage/client-id.ts'
 import { addStoredDataSetId, clearStoredDataSetIds, getStoredDataSetIds } from '../lib/local-storage/data-set.ts'
 import { requireDirectoryLocks } from '../lib/local-storage/directory-store.ts'
@@ -236,10 +236,7 @@ export const useFilecoinUpload = (retainLockForDirectory = false) => {
         await (ensurePermissions ? ensurePermissions() : ensureSessionKeyPermissions())
         updateStepState('checking-readiness', { progress: 50 })
 
-        const gas = await checkFILBalance(synapse)
-        const gasCheck = validateGasRequirement(gas.balance, gas.isCalibnet)
-        if (!gasCheck.isValid)
-          throw new UploadSetupError('gas', gasCheck.errorMessage ?? 'Insufficient FIL for transaction fees.')
+        await requireUploadGas(synapse)
 
         logger.info('Uploading CAR to Synapse')
         // Distinguishes resolution failures (safe to retry into fresh data

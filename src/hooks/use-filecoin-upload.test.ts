@@ -38,7 +38,6 @@ vi.mock('@filoz/synapse-core/pdp-verifier', async (original) => ({
 }))
 
 vi.mock('filecoin-pin/core/payments', () => ({
-  checkFILBalance: vi.fn().mockResolvedValue({ balance: 10n ** 18n, isCalibnet: false }),
   validateGasRequirement: vi.fn().mockReturnValue({ isValid: true }),
 }))
 
@@ -141,7 +140,11 @@ async function unpackSingleFile(carBytes: Uint8Array): Promise<{ root: CID; cont
 }
 
 const baseContext = {
-  synapse: { storage: { createContexts: createContextsMock, prepare: prepareMock } },
+  synapse: {
+    chain: { id: 314159 },
+    payments: { walletBalance: vi.fn().mockResolvedValue(10n ** 18n) },
+    storage: { createContexts: createContextsMock, prepare: prepareMock },
+  },
   wallet: { status: 'ready', data: { address: '0xabc', network: 'calibration' } },
   addDataSetId: vi.fn(),
   debugParams: { providerId: null, dataSetId: null },
