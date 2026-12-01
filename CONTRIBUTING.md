@@ -126,6 +126,7 @@ This project uses [Conventional Commits](https://www.conventionalcommits.org/) f
 **Format:** `<type>: <description>`
 
 **Common types:**
+
 - `feat:` - New feature
 - `fix:` - Bug fix
 - `docs:` - Documentation changes
@@ -134,6 +135,7 @@ This project uses [Conventional Commits](https://www.conventionalcommits.org/) f
 - `chore:` - Maintenance tasks, dependency updates
 
 **Examples:**
+
 ```
 feat: add drag-and-drop file upload support
 fix: correct IPNI indexing verification logic

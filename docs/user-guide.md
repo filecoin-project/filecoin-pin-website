@@ -93,7 +93,6 @@ After reload, Drive checks saved provider operations without uploading files aga
 
 Wallet setup transactions that time out remain pending to prevent duplicate submissions. Use **Refresh status** to check again. If IPFS indexing takes longer than usual, the stored file remains downloadable. Checks continue every 30 minutes after the first five attempts while the page is visible; **Check now** resets the cooldown. Indexing is not a guarantee of gateway availability or replica health.
 
-
 ### Planning storage funds
 
 In **Wallet and Storage**, **Storage funds** estimates a top-up for an expected capacity and usage budget (defaults: 1 GiB and 30 days). The read-only SDK quote includes the selected storage copies, dataset setup, required reserves and additional runway. Existing matching datasets are reused. The card shows the SDK’s monthly storage rate, available funds and suggested top-up. Locked reserves are in **How estimates work**. It does not derive a budget total from the deposit shortfall. Many small uploads can incur more operation fees than the single-piece planning estimate. A required top-up automatically fills the deposit input; when no top-up is needed it starts empty. Manual edits are preserved when quotes refresh; **Deposit USDFC** still requires an explicit owner-wallet action. Payment approval remains separate.
@@ -103,7 +102,6 @@ Before each transfer, an SDK quote checks the actual packed size against the act
 Run `node scripts/test-drive-funding.mjs` against `npm run dev` for mocked budget states, waiting-upload navigation and desktop/mobile screenshots. These checks submit no live transactions.
 
 Queued uploads and **Paused** uploads can be selected together with failed local records and removed using **Remove local records**. The selected tasks are canceled as one batch before the queue advances; original file bytes are released. Active transfers and submitted storage operations are excluded. Removing these records does not submit a chain transaction or delete stored files.
-
 
 ### File list status
 
