@@ -5,7 +5,7 @@ import { UploadFundingRequired } from './upload-funding.ts'
 import { preflightUpload } from './upload-preflight.ts'
 
 const { gas, validateGas, fresh } = vi.hoisted(() => ({ gas: vi.fn(), validateGas: vi.fn(), fresh: vi.fn() }))
-vi.mock('filecoin-pin/core/payments', () => ({ checkFILBalance: gas, validateGasRequirement: validateGas }))
+vi.mock('filecoin-pin/core/payments', () => ({ validateGasRequirement: validateGas }))
 vi.mock('./fresh-contexts.ts', () => ({ createFreshUploadContexts: fresh }))
 vi.mock('./storage-chain.ts', () => ({ assertCurrentStorageChain: vi.fn() }))
 
@@ -20,14 +20,18 @@ const prepare = vi.fn()
 const createContexts = vi.fn()
 const ensurePermissions = vi.fn()
 const execute = vi.fn()
-const synapse = { storage: { prepare, createContexts } } as unknown as Synapse
+const synapse = {
+  chain: { id: 314 },
+  payments: { walletBalance: gas },
+  storage: { prepare, createContexts },
+} as unknown as Synapse
 const options = { storageScope: scope, providerId: null, metadata, sourceSizes: [1000, 2000], ensurePermissions }
 
 beforeEach(() => {
   vi.resetAllMocks()
   localStorage.clear()
   ensurePermissions.mockResolvedValue(undefined)
-  gas.mockResolvedValue({ balance: 10n ** 18n, isCalibnet: false })
+  gas.mockResolvedValue(10n ** 18n)
   validateGas.mockReturnValue({ isValid: true })
   fresh.mockResolvedValue(contexts)
   prepare.mockResolvedValue({ costs: { ready: true }, transaction: null })
@@ -78,10 +82,19 @@ it('stops before provider selection or quoting when the session is revoked', asy
 })
 
 it('stops before quoting when current gas is insufficient', async () => {
-  gas.mockResolvedValueOnce({ balance: 0n, isCalibnet: false })
+  gas.mockResolvedValueOnce(0n)
   validateGas.mockReturnValueOnce({ isValid: false, errorMessage: 'Insufficient FIL.' })
   await expect(preflightUpload(synapse, options)).rejects.toMatchObject({ code: 'gas' })
   expect(validateGas).toHaveBeenCalledWith(0n, false)
+  expect(fresh).not.toHaveBeenCalled()
+  expect(prepare).not.toHaveBeenCalled()
+})
+
+it('does not validate gas or request a quote if the FIL read is rate limited', async () => {
+  gas.mockRejectedValueOnce(new Error('HTTP 429 Too Many Requests'))
+
+  await expect(preflightUpload(synapse, options)).rejects.toThrow('Unable to check available FIL. Please try again.')
+  expect(validateGas).not.toHaveBeenCalled()
   expect(fresh).not.toHaveBeenCalled()
   expect(prepare).not.toHaveBeenCalled()
 })

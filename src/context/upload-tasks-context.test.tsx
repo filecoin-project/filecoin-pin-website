@@ -20,7 +20,6 @@ vi.mock('../lib/filecoin-pin/drive-api.ts', async (original) => ({
 }))
 vi.mock('../lib/filecoin-pin/storage-chain.ts', () => ({ assertCurrentStorageChain: vi.fn() }))
 vi.mock('filecoin-pin/core/payments', () => ({
-  checkFILBalance: vi.fn().mockResolvedValue({ balance: 10n ** 18n, isCalibnet: false }),
   validateGasRequirement: vi.fn().mockReturnValue({ isValid: true }),
 }))
 vi.mock('filecoin-pin/core/upload', () => ({ executeUpload: mocks.execute }))
@@ -84,7 +83,11 @@ const scope = '314:0x1111111111111111111111111111111111111111'
 const context = {
   storageScope: scope,
   wallet: { status: 'ready', data: { address: scope.slice(4), network: 'mainnet' } },
-  synapse: { storage: { prepare: mocks.prepare } },
+  synapse: {
+    chain: { id: 314 },
+    payments: { walletBalance: vi.fn().mockResolvedValue(10n ** 18n) },
+    storage: { prepare: mocks.prepare },
+  },
   refreshWallet: mocks.refresh,
   ensurePermissions: async () => undefined,
   addDataSetId: vi.fn(),
