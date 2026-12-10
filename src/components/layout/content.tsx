@@ -32,6 +32,7 @@ export default function Content() {
   const readiness = useUploadReadiness()
   const canUpload = readiness.canUpload
   const setupChecking = readiness.checking
+  const balanceError = wallet.status === 'error' ? wallet.error : storageSetup?.gasError
   const fundsLow = storageSetup?.fundsStatus === 'low'
   const openWallet = useCallback(
     (target?: SetupTarget) => {
@@ -105,7 +106,7 @@ export default function Content() {
           </button>
         </div>
       )}
-      {wallet.status === 'error' && <Alert message={wallet.error} variant="error" />}
+      {balanceError && <Alert message={balanceError} variant="error" />}
       <span className="sr-only" role="status">
         {setupChecking ? 'Checking wallet setup…' : canUpload ? 'Session ready' : 'Setup required'}
       </span>

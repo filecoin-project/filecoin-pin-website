@@ -25,6 +25,7 @@ export interface FilecoinPinContextValue {
     depositReady: boolean
     approvalReady: boolean
     gasReady: boolean
+    gasError?: string
     gasIssue?: string
     fundsStatus?: ReturnType<typeof storageFundsStatus>
   }
@@ -133,14 +134,16 @@ export const FilecoinPinProvider = ({ children }: { children: ReactNode }) => {
     const fundsStatus = result ? storageFundsStatus(result.account) : undefined
     const depositReady = !!result && fundsStatus === 'available'
     const approvalReady = !!result && !result.approval.needsUpdate
-    const gas = result
-      ? validateGasRequirement(result.snapshot.filBalance, result.snapshot.network === 'calibration')
-      : undefined
+    const gas =
+      result?.snapshot.filBalance === undefined
+        ? undefined
+        : validateGasRequirement(result.snapshot.filBalance, result.snapshot.network === 'calibration')
     const readiness = {
       depositReady,
       fundsStatus,
       approvalReady,
       gasReady: gas?.isValid ?? false,
+      gasError: result?.snapshot.filError,
       gasIssue: gas?.errorMessage,
     } as const
     if (snapshotQuery.isError) {
@@ -160,7 +163,7 @@ export const FilecoinPinProvider = ({ children }: { children: ReactNode }) => {
       wallet: { status: 'ready', data: result.snapshot },
       storageSetup: {
         ...readiness,
-        status: depositReady && approvalReady && gas?.isValid ? 'ready' : 'blocked',
+        status: readiness.gasError ? 'error' : depositReady && approvalReady && gas?.isValid ? 'ready' : 'blocked',
       },
     }
   }, [storageChain, runtime, chainQuery.failureCount, snapshotQuery.data, snapshotQuery.isError, snapshotQuery.error])
