@@ -23,7 +23,9 @@ try {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   const mockBrowser = await prepareEncryptedBrowserPage(page)
-  await page.goto(process.env.DRIVE_TEST_URL || 'http://127.0.0.1:5173/')
+  const driveUrl = process.env.DRIVE_TEST_URL || 'http://127.0.0.1:5173/'
+  const driveOrigin = new URL(driveUrl).origin
+  await page.goto(driveUrl)
   await waitForLanding(page)
   await page.screenshot({ path: '/tmp/filecoin-drive-landing-desktop.png', fullPage: true, animations: 'disabled' })
   await page.setViewportSize({ width: 390, height: 844 })
@@ -50,6 +52,7 @@ try {
     await page.getByRole('button', { name: 'Connect wallet', exact: true }).click()
   }
   await page.getByRole('button', { name: 'report.pdf', exact: true }).waitFor({ timeout: 20000 })
+  assert.equal(new URL(page.url()).origin, driveOrigin, 'Opening Drive must keep the original host')
   await page.screenshot({ path: '/tmp/filecoin-drive-setup.png', fullPage: true, animations: 'disabled' })
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.getByRole('button', { name: 'Share', exact: true }).click()
@@ -73,6 +76,8 @@ try {
     assert.equal(mockBrowser.sdkLoads(), 1)
     const options = await page.evaluate(() => window.__walletConnectOptions)
     assert.equal(options.showQrModal, true)
+    assert.equal(options.metadata.url, driveOrigin)
+    assert.deepEqual(options.metadata.icons, [`${driveOrigin}/filecoin-mark.svg`])
     assert.deepEqual(await page.evaluate(() => window.__walletConnectPairing), {
       chains: [314],
       optionalChains: [314159],
@@ -248,6 +253,7 @@ try {
   // The current UI uses Mainnet and no longer exposes a network selector.
   await page.reload()
   await page.getByRole('button', { name: 'Disconnect', exact: true }).waitFor()
+  assert.equal(new URL(page.url()).origin, driveOrigin, 'Restoring a wallet must keep the original host')
   const restoredMethods = await page.evaluate(() => window.__driveWalletRequests)
   assert.equal(restoredMethods.includes('eth_requestAccounts'), false)
   assert.equal(restoredMethods.includes('wallet_switchEthereumChain'), false)

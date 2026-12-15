@@ -12,6 +12,14 @@ Disconnecting a WalletConnect wallet also ends its remote connection session. Yo
 
 After a successful connection, the app remembers the chosen wallet type (and the injected wallet's stable discovery ID when available). On reload it silently restores an already authorized injected account, or reuses a valid WalletConnect session approved for the selected network. It does not automatically request account access, switch wallet networks, or start QR pairing. Locked wallets, expired WalletConnect sessions, or unavailable providers return to explicit Connect. An expired storage authorization requires renewal in Wallet setup, independently of the wallet connection. Disconnect clears this reconnect preference; it does not clear the directory or revoke the storage session key.
 
+### Returning from pin.filecoin.cloud
+
+When you first open Drive at `drive.filecoin.io`, reconnect the **same wallet**. Drive looks up indexed files and folders for that account. Recent uploads can take time to appear.
+
+Open [pin.filecoin.cloud](https://pin.filecoin.cloud/) in the **same browser profile on the same device** for details saved only there and for pending uploads or deletions. Keep any active upload tab open. Check pending work there before retrying it on either site. Clearing site data can remove local records.
+
+Each address has its own wallet connection and browser authorization. Follow **Wallet setup** on the new site when needed. You do not need to move stored files or replace existing share links.
+
 ## Authorize and fund storage
 
 1. Connect a wallet compatible with Filecoin Mainnet.

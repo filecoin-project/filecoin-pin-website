@@ -53,6 +53,21 @@ export function Landing() {
               Drive.
             </Dialog.Description>
             <WalletControls />
+            {location.origin === 'https://drive.filecoin.io' && (
+              <p className="mt-4 text-sm text-muted">
+                Returning to Drive? Connect the same wallet to find your indexed files. For pending uploads, deletions
+                or file details saved only in your browser, open{' '}
+                <a
+                  className="text-foreground underline decoration-border underline-offset-4 hover:text-accent"
+                  href="https://pin.filecoin.cloud/"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  pin.filecoin.cloud
+                </a>{' '}
+                in the browser profile you used before.
+              </p>
+            )}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>

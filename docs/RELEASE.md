@@ -49,6 +49,33 @@ record validation evidence in PR comments.
 Staging is a moving integration branch: if more changes land during validation,
 validate the updated deployment before promoting. Promotion is always manual.
 
+## Adding drive.filecoin.io
+
+Use the existing Drive production project for both hostnames. Keep
+`pin.filecoin.cloud` serving the app so [returning users](user-guide.md#returning-from-pinfilecoincloud)
+can access their original browser data. Avoid redirects between the two sites.
+
+1. In Vercel, add `drive.filecoin.io` to the production environment of
+   `filecoin-pin-website`. Give the `filecoin.io` DNS maintainer the exact CNAME
+   target and any ownership TXT record Vercel requests. Verify the domain and
+   HTTPS certificate. Keep the existing deployment workflow and aliases.
+2. In the Reown project used by the production build, allow
+   `https://drive.filecoin.io` alongside the existing origins. Preserve the
+   project ID. The [wallet adapter](../src/lib/filecoin-pin/wallet-connect.ts)
+   uses the current origin for its metadata and icon.
+3. Before changing public links, check both hosts on desktop and mobile.
+   Connect an injected wallet and pair via WalletConnect in separate sessions.
+   Open a folder, inspect a file and reload. Check the hostname, account and
+   file list. Check the old site's local details in the original browser profile.
+4. In a fresh browser, open existing links for an encrypted share, a public
+   file, a folder and an imported CAR. Verify the viewer, gateway and provider
+   return the expected content. Record results without sharing decryption keys
+   or private links.
+5. Once verified, coordinate the **Open Drive** links and campaign attribution
+   with the website team. Keep the tour at `/products/drive`. If checks fail,
+   keep or restore the links to `https://pin.filecoin.cloud/` and retain access
+   to both sites for users with local work.
+
 ## Emergency fixes
 
 The [main guard](../.github/workflows/guard-main.yml) warns on PRs targeting `main`

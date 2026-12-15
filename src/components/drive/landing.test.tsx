@@ -11,6 +11,7 @@ vi.mock('./wallet-controls.tsx', () => ({ WalletControls: () => <button type="bu
 
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
   wallet.busy = false
   theme.theme = 'light'
   theme.toggleTheme.mockClear()
@@ -23,6 +24,23 @@ function launch(source: Window | null) {
 }
 
 describe('landing wallet chooser', () => {
+  it('points returning users on drive.filecoin.io back to their original browser storage', () => {
+    vi.stubGlobal('location', new URL('https://drive.filecoin.io/?utm_source=site#example'))
+    const view = render(<Landing />)
+    launch(view.container.querySelector('iframe')?.contentWindow ?? null)
+    const link = screen.getByRole('link', { name: 'pin.filecoin.cloud' })
+    expect(link.getAttribute('href')).toBe('https://pin.filecoin.cloud/')
+    expect(screen.getByText(/pending uploads, deletions/)).toBeTruthy()
+  })
+
+  it.each(['https://pin.filecoin.cloud', 'https://preview.example.com'])('omits the migration note on %s', (origin) => {
+    vi.stubGlobal('location', new URL(origin))
+    const view = render(<Landing />)
+    launch(view.container.querySelector('iframe')?.contentWindow ?? null)
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'pin.filecoin.cloud' })).toBeNull()
+  })
+
   it('releases its modal while connecting and returns when the connection is cancelled', () => {
     const view = render(<Landing />)
     launch(view.container.querySelector('iframe')?.contentWindow ?? null)
